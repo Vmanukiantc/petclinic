@@ -1,0 +1,343 @@
+{
+  "project": "petclinic",
+  "framework": "Spring Boot",
+  "language": "Java",
+  "metrics": {
+    "HTTP Request Latency": [
+      {
+        "name": "request_duration_p50",
+        "description": "50th percentile response time",
+        "metric_type": "gauge",
+        "unit": "milliseconds",
+        "kql": "\ncustommetrics\n| where name == \"request_duration_p50\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(p50)\n| summarize p50=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      },
+      {
+        "name": "request_duration_p99",
+        "description": "99th percentile response time",
+        "metric_type": "gauge",
+        "unit": "milliseconds",
+        "kql": "\ncustommetrics\n| where name == \"request_duration_p99\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(p99)\n| summarize p99=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      }
+    ],
+    "HTTP Error Rate": [
+      {
+        "name": "http_error_rate",
+        "description": "HTTP error rate percentage",
+        "metric_type": "gauge",
+        "unit": "percent",
+        "kql": "\ncustommetrics\n| where name == \"http_error_rate\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      },
+      {
+        "name": "http_5xx_errors",
+        "description": "5xx server errors count",
+        "metric_type": "counter",
+        "unit": "count",
+        "kql": "\nrequests\n| where name == \"http_5xx_errors\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      },
+      {
+        "name": "http_4xx_errors",
+        "description": "4xx client errors count",
+        "metric_type": "counter",
+        "unit": "count",
+        "kql": "\nrequests\n| where name == \"http_4xx_errors\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      }
+    ],
+    "HTTP Throughput": [
+      {
+        "name": "http_requests_per_minute",
+        "description": "Number of HTTP requests per minute",
+        "metric_type": "gauge",
+        "unit": "requests/min",
+        "kql": "\ncustommetrics\n| where name == \"http_requests_per_minute\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      },
+      {
+        "name": "http_success_rate",
+        "description": "Percentage of successful requests (2xx/3xx)",
+        "metric_type": "gauge",
+        "unit": "percent",
+        "kql": "\ncustommetrics\n| where name == \"http_success_rate\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      }
+    ],
+    "Dependency Performance": [
+      {
+        "name": "dependency_duration_p99",
+        "description": "99th percentile dependency call duration",
+        "metric_type": "gauge",
+        "unit": "milliseconds",
+        "kql": "\ncustommetrics\n| where name == \"dependency_duration_p99\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(p99)\n| summarize p99=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      },
+      {
+        "name": "dependency_success_rate",
+        "description": "Percentage of successful dependency calls",
+        "metric_type": "gauge",
+        "unit": "percent",
+        "kql": "\ncustommetrics\n| where name == \"dependency_success_rate\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      },
+      {
+        "name": "dependency_failure_rate",
+        "description": "Percentage of failed dependency calls",
+        "metric_type": "gauge",
+        "unit": "percent",
+        "kql": "\ncustommetrics\n| where name == \"dependency_failure_rate\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      }
+    ],
+    "Application Exceptions": [
+      {
+        "name": "exception_count",
+        "description": "Number of exceptions",
+        "metric_type": "counter",
+        "unit": "count",
+        "kql": "\nrequests\n| where name == \"exception_count\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      },
+      {
+        "name": "exception_rate",
+        "description": "Exceptions per minute",
+        "metric_type": "gauge",
+        "unit": "exceptions/min",
+        "kql": "\ncustommetrics\n| where name == \"exception_rate\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      }
+    ],
+    "Application Availability": [
+      {
+        "name": "availability_percent",
+        "description": "Application availability percentage",
+        "metric_type": "gauge",
+        "unit": "percent",
+        "kql": "\ncustommetrics\n| where name == \"availability_percent\"\n| extend timestamp=todatetime(timestamp)\n| where timestamp > ago(avg)\n| summarize avg=avg(value) by bin(timestamp, 5m)\n| order by timestamp desc\n"
+      }
+    ]
+  },
+  "logs": {
+    "HTTP Request Latency": [
+      {
+        "name": "slow_requests",
+        "description": "Requests slower than 1 second",
+        "log_level": "warn",
+        "kql": "\ntraces\n| where severityLevel >= 1\n| where message contains \"duration\"\n| where timestamp > ago(15m)\n| order by timestamp desc\n"
+      }
+    ],
+    "HTTP Error Rate": [
+      {
+        "name": "server_errors",
+        "description": "HTTP 5xx errors",
+        "log_level": "error",
+        "kql": "\ntraces\n| where severityLevel >= 1\n| where message contains \"resultCode\"\n| where timestamp > ago(15m)\n| order by timestamp desc\n"
+      },
+      {
+        "name": "client_errors",
+        "description": "HTTP 4xx errors",
+        "log_level": "warn",
+        "kql": "\ntraces\n| where severityLevel >= 1\n| where message contains \"resultCode\"\n| where timestamp > ago(15m)\n| order by timestamp desc\n"
+      }
+    ],
+    "HTTP Throughput": [
+      {
+        "name": "traffic_volume",
+        "description": "Overall HTTP request volume",
+        "log_level": "info",
+        "kql": "\ntraces\n| where severityLevel >= 1\n| where message contains \"timestamp\"\n| where timestamp > ago(5m)\n| order by timestamp desc\n"
+      }
+    ],
+    "Dependency Performance": [
+      {
+        "name": "slow_dependencies",
+        "description": "Slow external calls (>1s)",
+        "log_level": "warn",
+        "kql": "\ntraces\n| where severityLevel >= 1\n| where message contains \"duration\"\n| where timestamp > ago(15m)\n| order by timestamp desc\n"
+      },
+      {
+        "name": "failed_dependencies",
+        "description": "Failed dependency calls",
+        "log_level": "error",
+        "kql": "\ntraces\n| where severityLevel >= 1\n| where message contains \"success\"\n| where timestamp > ago(15m)\n| order by timestamp desc\n"
+      }
+    ],
+    "Application Exceptions": [
+      {
+        "name": "all_exceptions",
+        "description": "All application exceptions",
+        "log_level": "error",
+        "kql": "\ntraces\n| where severityLevel >= 1\n| where message contains \"outerExceptionType\"\n| where timestamp > ago(15m)\n| order by timestamp desc\n"
+      }
+    ],
+    "Application Availability": []
+  },
+  "alerts": {
+    "HTTP Request Latency": [
+      {
+        "name": "high_latency",
+        "description": "P99 latency exceeds 500ms",
+        "condition": "request_duration_p99 > 500",
+        "threshold": 500,
+        "duration": "5m",
+        "severity": "warning",
+        "kql": "\nrequests\n| where timestamp > ago(5m)\n| summarize count=count() by tostring(resultCode)\n| where count > 500\n"
+      },
+      {
+        "name": "critical_latency",
+        "description": "P99 latency exceeds 2000ms",
+        "condition": "request_duration_p99 > 2000",
+        "threshold": 2000,
+        "duration": "2m",
+        "severity": "critical",
+        "kql": "\nrequests\n| where timestamp > ago(2m)\n| summarize count=count() by tostring(resultCode)\n| where count > 2000\n"
+      }
+    ],
+    "HTTP Error Rate": [
+      {
+        "name": "high_error_rate",
+        "description": "Error rate exceeds 5%",
+        "condition": "http_error_rate > 5",
+        "threshold": 5,
+        "duration": "5m",
+        "severity": "warning",
+        "kql": "\nrequests\n| where timestamp > ago(5m)\n| summarize count=count() by tostring(resultCode)\n| where count > 5\n"
+      },
+      {
+        "name": "critical_error_rate",
+        "description": "Error rate exceeds 10%",
+        "condition": "http_error_rate > 10",
+        "threshold": 10,
+        "duration": "2m",
+        "severity": "critical",
+        "kql": "\nrequests\n| where timestamp > ago(2m)\n| summarize count=count() by tostring(resultCode)\n| where count > 10\n"
+      },
+      {
+        "name": "server_errors_spike",
+        "description": "5xx errors detected",
+        "condition": "http_5xx_errors > 10",
+        "threshold": 10,
+        "duration": "1m",
+        "severity": "critical",
+        "kql": "\nrequests\n| where timestamp > ago(1m)\n| summarize count=count() by tostring(resultCode)\n| where count > 10\n"
+      }
+    ],
+    "HTTP Throughput": [
+      {
+        "name": "traffic_drop",
+        "description": "Request rate dropped below threshold",
+        "condition": "http_requests_per_minute < 10",
+        "threshold": 10,
+        "duration": "5m",
+        "severity": "warning",
+        "kql": "\nrequests\n| where timestamp > ago(5m)\n| summarize count=count() by tostring(resultCode)\n| where count > 10\n"
+      }
+    ],
+    "Dependency Performance": [
+      {
+        "name": "slow_dependency",
+        "description": "Dependency latency exceeds 1000ms",
+        "condition": "dependency_duration_p99 > 1000",
+        "threshold": 1000,
+        "duration": "5m",
+        "severity": "warning",
+        "kql": "\nrequests\n| where timestamp > ago(5m)\n| summarize count=count() by tostring(resultCode)\n| where count > 1000\n"
+      },
+      {
+        "name": "dependency_failure",
+        "description": "Dependency failure rate exceeds 5%",
+        "condition": "dependency_failure_rate > 5",
+        "threshold": 5,
+        "duration": "2m",
+        "severity": "critical",
+        "kql": "\nrequests\n| where timestamp > ago(2m)\n| summarize count=count() by tostring(resultCode)\n| where count > 5\n"
+      }
+    ],
+    "Application Exceptions": [
+      {
+        "name": "high_exception_rate",
+        "description": "Exception rate exceeds 5 per minute",
+        "condition": "exception_rate > 5",
+        "threshold": 5,
+        "duration": "5m",
+        "severity": "warning",
+        "kql": "\nrequests\n| where timestamp > ago(5m)\n| summarize count=count() by tostring(resultCode)\n| where count > 5\n"
+      }
+    ],
+    "Application Availability": [
+      {
+        "name": "availability_low",
+        "description": "Availability below 99%",
+        "condition": "availability_percent < 99",
+        "threshold": 99,
+        "duration": "5m",
+        "severity": "critical",
+        "kql": "\nrequests\n| where timestamp > ago(5m)\n| summarize count=count() by tostring(resultCode)\n| where count > 99\n"
+      }
+    ]
+  },
+  "dashboards": [
+    {
+      "name": "petclinic - Overview",
+      "description": "Overview dashboard for petclinic",
+      "tiles": [
+        {
+          "title": "HTTP Request Latency",
+          "query_ref": "metrics.HTTP Request Latency",
+          "chart_type": "timechart"
+        },
+        {
+          "title": "HTTP Error Rate",
+          "query_ref": "metrics.HTTP Error Rate",
+          "chart_type": "timechart"
+        },
+        {
+          "title": "HTTP Throughput",
+          "query_ref": "metrics.HTTP Throughput",
+          "chart_type": "timechart"
+        },
+        {
+          "title": "Dependency Performance",
+          "query_ref": "metrics.Dependency Performance",
+          "chart_type": "timechart"
+        },
+        {
+          "title": "Application Exceptions",
+          "query_ref": "metrics.Application Exceptions",
+          "chart_type": "timechart"
+        },
+        {
+          "title": "Application Availability",
+          "query_ref": "metrics.Application Availability",
+          "chart_type": "timechart"
+        }
+      ]
+    },
+    {
+      "name": "petclinic - Alerts",
+      "description": "Alerts dashboard for petclinic",
+      "tiles": [
+        {
+          "title": "HTTP Request Latency Alerts",
+          "query_ref": "alerts.HTTP Request Latency",
+          "chart_type": "table"
+        },
+        {
+          "title": "HTTP Error Rate Alerts",
+          "query_ref": "alerts.HTTP Error Rate",
+          "chart_type": "table"
+        },
+        {
+          "title": "HTTP Throughput Alerts",
+          "query_ref": "alerts.HTTP Throughput",
+          "chart_type": "table"
+        },
+        {
+          "title": "Dependency Performance Alerts",
+          "query_ref": "alerts.Dependency Performance",
+          "chart_type": "table"
+        },
+        {
+          "title": "Application Exceptions Alerts",
+          "query_ref": "alerts.Application Exceptions",
+          "chart_type": "table"
+        },
+        {
+          "title": "Application Availability Alerts",
+          "query_ref": "alerts.Application Availability",
+          "chart_type": "table"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "project_name": "petclinic",
+  "project_type": "spring_boot",
+  "framework": "Spring Boot",
+  "language": "Java",
+  "created_at": "2026-06-15T12:13:25.313075",
+  "endpoints": [],
+  "dependencies": [
+    {
+      "name": "Application Health",
+      "type": "application",
+      "health_check_endpoint": "/actuator/health"
+    }
+  ],
+  "signals": [
+    {
+      "name": "HTTP Request Latency",
+      "type": "latency",
+      "description": "HTTP request response time from Application Insights",
+      "metrics": [
+        {
+          "name": "request_duration_p50",
+          "type": "gauge",
+          "unit": "milliseconds",
+          "aggregation": "p50",
+          "labels": {}
+        },
+        {
+          "name": "request_duration_p99",
+          "type": "gauge",
+          "unit": "milliseconds",
+          "aggregation": "p99",
+          "labels": {}
+        }
+      ],
+      "log_queries": [
+        {
+          "name": "slow_requests",
+          "pattern": "duration",
+          "filters": {
+            "duration": {
+              ">": 1000
+            }
+          },
+          "log_level": "warn"
+        }
+      ],
+      "alerts": [
+        {
+          "name": "high_latency",
+          "condition": "request_duration_p99 > 500",
+          "threshold": 500,
+          "duration": "5m",
+          "severity": "warning"
+        },
+        {
+          "name": "critical_latency",
+          "condition": "request_duration_p99 > 2000",
+          "threshold": 2000,
+          "duration": "2m",
+          "severity": "critical"
+        }
+      ]
+    },
+    {
+      "name": "HTTP Error Rate",
+      "type": "error_rate",
+      "description": "Percentage of failed HTTP requests (5xx, 4xx)",
+      "metrics": [
+        {
+          "name": "http_error_rate",
+          "type": "gauge",
+          "unit": "percent",
+          "aggregation": "avg",
+          "labels": {}
+        },
+        {
+          "name": "http_5xx_errors",
+          "type": "counter",
+          "unit": "count",
+          "aggregation": "avg",
+          "labels": {}
+        },
+        {
+          "name": "http_4xx_errors",
+          "type": "counter",
+          "unit": "count",
+          "aggregation": "avg",
+          "labels": {}
+        }
+      ],
+      "log_queries": [
+        {
+          "name": "server_errors",
+          "pattern": "resultCode",
+          "filters": {
+            "resultCode": {
+              ">=": 500,
+              "<": 600
+            }
+          },
+          "log_level": "error"
+        },
+        {
+          "name": "client_errors",
+          "pattern": "resultCode",
+          "filters": {
+            "resultCode": {
+              ">=": 400,
+              "<": 500
+            }
+          },
+          "log_level": "warn"
+        }
+      ],
+      "alerts": [
+        {
+          "name": "high_error_rate",
+          "condition": "http_error_rate > 5",
+          "threshold": 5,
+          "duration": "5m",
+          "severity": "warning"
+        },
+        {
+          "name": "critical_error_rate",
+          "condition": "http_error_rate > 10",
+          "threshold": 10,
+          "duration": "2m",
+          "severity": "critical"
+        },
+        {
+          "name": "server_errors_spike",
+          "condition": "http_5xx_errors > 10",
+          "threshold": 10,
+          "duration": "1m",
+          "severity": "critical"
+        }
+      ]
+    },
+    {
+      "name": "HTTP Throughput",
+      "type": "throughput",
+      "description": "HTTP requests per minute",
+      "metrics": [
+        {
+          "name": "http_requests_per_minute",
+          "type": "gauge",
+          "unit": "requests/min",
+          "aggregation": "avg",
+          "labels": {}
+        },
+        {
+          "name": "http_success_rate",
+          "type": "gauge",
+          "unit": "percent",
+          "aggregation": "avg",
+          "labels": {}
+        }
+      ],
+      "log_queries": [
+        {
+          "name": "traffic_volume",
+          "pattern": "timestamp",
+          "filters": {},
+          "log_level": null
+        }
+      ],
+      "alerts": [
+        {
+          "name": "traffic_drop",
+          "condition": "http_requests_per_minute < 10",
+          "threshold": 10,
+          "duration": "5m",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "Dependency Performance",
+      "type": "latency",
+      "description": "Performance of external dependencies (DB, APIs, cache)",
+      "metrics": [
+        {
+          "name": "dependency_duration_p99",
+          "type": "gauge",
+          "unit": "milliseconds",
+          "aggregation": "p99",
+          "labels": {}
+        },
+        {
+          "name": "dependency_success_rate",
+          "type": "gauge",
+          "unit": "percent",
+          "aggregation": "avg",
+          "labels": {}
+        },
+        {
+          "name": "dependency_failure_rate",
+          "type": "gauge",
+          "unit": "percent",
+          "aggregation": "avg",
+          "labels": {}
+        }
+      ],
+      "log_queries": [
+        {
+          "name": "slow_dependencies",
+          "pattern": "duration",
+          "filters": {
+            "duration": {
+              ">": 1000
+            }
+          },
+          "log_level": "warn"
+        },
+        {
+          "name": "failed_dependencies",
+          "pattern": "success",
+          "filters": {
+            "success": false
+          },
+          "log_level": "error"
+        }
+      ],
+      "alerts": [
+        {
+          "name": "slow_dependency",
+          "condition": "dependency_duration_p99 > 1000",
+          "threshold": 1000,
+          "duration": "5m",
+          "severity": "warning"
+        },
+        {
+          "name": "dependency_failure",
+          "condition": "dependency_failure_rate > 5",
+          "threshold": 5,
+          "duration": "2m",
+          "severity": "critical"
+        }
+      ]
+    },
+    {
+      "name": "Application Exceptions",
+      "type": "error_rate",
+      "description": "Unhandled and logged exceptions",
+      "metrics": [
+        {
+          "name": "exception_count",
+          "type": "counter",
+          "unit": "count",
+          "aggregation": "avg",
+          "labels": {}
+        },
+        {
+          "name": "exception_rate",
+          "type": "gauge",
+          "unit": "exceptions/min",
+          "aggregation": "avg",
+          "labels": {}
+        }
+      ],
+      "log_queries": [
+        {
+          "name": "all_exceptions",
+          "pattern": "outerExceptionType",
+          "filters": {},
+          "log_level": "error"
+        }
+      ],
+      "alerts": [
+        {
+          "name": "high_exception_rate",
+          "condition": "exception_rate > 5",
+          "threshold": 5,
+          "duration": "5m",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "Application Availability",
+      "type": "availability",
+      "description": "Application uptime and availability",
+      "metrics": [
+        {
+          "name": "availability_percent",
+          "type": "gauge",
+          "unit": "percent",
+          "aggregation": "avg",
+          "labels": {}
+        }
+      ],
+      "log_queries": [],
+      "alerts": [
+        {
+          "name": "availability_low",
+          "condition": "availability_percent < 99",
+          "threshold": 99,
+          "duration": "5m",
+          "severity": "critical"
+        }
+      ]
+    }
+  ],
+  "sample_rate": 0.1,
+  "retention_days": 30,
+  "metadata": {
+    "config_file": "application.properties",
+    "main_class": "PetClinicApplication",
+    "main_class_path": "C:\\Users\\VMANUKIA\\.monitoring_agent\\petclinic\\src\\main\\java\\org\\springframework\\samples\\petclinic\\PetClinicApplication.java"
+  }
+}
